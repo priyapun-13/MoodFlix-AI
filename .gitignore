@@ -1,0 +1,19 @@
+# Environment secrets
+.env
+
+# Python environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE
+.vscode/
+
+# Temporary files
+.DS_Store
+
+# Large generated recommendation matrix
+models/similarity.pkl

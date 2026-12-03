@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>MoodFlix AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+    <div class="container">
+
+        <h1>🎬 MoodFlix AI</h1>
+
+        <h2>Mood-Based Movie Recommendation System</h2>
+
+        <p>
+            Tell us how you're feeling and we'll recommend
+            movies that match your mood.
+        </p>
+
+        <form action="/recommend" method="POST">
+
+            <label>
+
+                How are you feeling today?
+
+            </label>
+
+            <textarea
+
+                name="mood"
+
+                placeholder="Example: I had a stressful day and want something relaxing."
+
+                required>
+
+            </textarea>
+
+            <label>
+
+                Favourite Movie (Optional)
+
+            </label>
+
+            <input
+
+                type="text"
+
+                name="movie"
+
+                placeholder="Example: Interstellar">
+
+            <button type="submit">
+
+                Get Recommendations
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Recommendations | MoodFlix AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="overlay">
+
+<div class="results-container">
+
+{% if error %}
+
+    <h1>Error</h1>
+
+    <p>{{ error }}</p>
+
+    <a href="/" class="back-btn">← Back</a>
+
+{% else %}
+
+<h1>🎬 MoodFlix AI</h1>
+
+<div class="summary-card">
+
+    <h2>Emotion Analysis</h2>
+
+    <p><strong>Mood:</strong> {{ mood }}</p>
+
+    <p><strong>Detected Emotion:</strong> {{ emotion|title }}</p>
+
+    <p><strong>Confidence:</strong> {{ confidence }}%</p>
+
+    <p><strong>Preferred Genres:</strong>
+
+        {% for genre in genres %}
+            <span class="genre">{{ genre }}</span>
+        {% endfor %}
+
+    </p>
+
+</div>
+
+<h2 class="recommendation-title">
+Top Movie Recommendations
+</h2>
+
+<div class="movie-grid">
+
+{% for movie in recommendations %}
+
+<div class="movie-card">
+
+    {% if movie.poster_url %}
+
+        <img
+            src="{{ movie.poster_url }}"
+            alt="{{ movie.title }} poster"
+            class="movie-poster"
+            loading="lazy"
+        >
+
+    {% else %}
+
+        <div class="poster-placeholder">
+            🎬
+            <span>Poster unavailable</span>
+        </div>
+
+    {% endif %}
+
+    <h3>{{ movie.title }}</h3>
+
+    <p>
+
+        <strong>Genres</strong><br>
+
+        {{ movie.tmdb_genres }}
+
+    </p>
+
+    <p>
+
+        ⭐ TMDB Rating:
+        {{ movie.vote_average }}
+
+    </p>
+
+    <p>
+
+        👥 User Rating:
+        {{ movie.average_rating }}
+
+    </p>
+
+    <p>
+
+        🏆 Hybrid Score:
+        {{ movie.hybrid_score }}
+
+    </p>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+<div class="center">
+
+<a href="/" class="back-btn">
+
+Recommend Again
+
+</a>
+
+</div>
+
+{% endif %}
+
+</div>
+
+</div>
+
+</body>
+
+</html>

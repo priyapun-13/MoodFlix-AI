@@ -37,6 +37,10 @@ VECTORIZER_PATH = os.path.join(
     MODEL_DIR,
     "vectorizer.pkl"
 )
+TFIDF_MATRIX_PATH = os.path.join(
+    MODEL_DIR,
+    "tfidf_matrix.pkl"
+)
 
 # ==========================================================
 # Load Dataset
@@ -125,23 +129,38 @@ print("Feature Vector Shape :", feature_vectors.shape)
 # Cosine Similarity
 # ==========================================================
 
-print("\nCalculating similarity matrix...")
+# ==========================================================
+# Save Sparse TF-IDF Matrix
+# ==========================================================
 
-similarity = cosine_similarity(feature_vectors)
+print("\nSaving sparse TF-IDF matrix...")
 
-print("Similarity Shape :", similarity.shape)
+os.makedirs(MODEL_DIR, exist_ok=True)
 
+joblib.dump(
+    feature_vectors,
+    TFIDF_MATRIX_PATH,
+    compress=3
+)
 
+joblib.dump(
+    vectorizer,
+    VECTORIZER_PATH
+)
+
+print("\nFiles Saved Successfully")
+print(TFIDF_MATRIX_PATH)
+print(VECTORIZER_PATH)
+
+print("\nDone.")
 # ==========================================================
 # Validation
 # ==========================================================
 
-if len(movies) != similarity.shape[0]:
+if len(movies) != feature_vectors.shape[0]:
 
     raise ValueError(
-
-        "Dataset and similarity matrix size mismatch."
-
+        "Dataset and TF-IDF matrix size mismatch."
     )
 
 print("\nValidation Passed")
@@ -151,28 +170,25 @@ print("\nValidation Passed")
 # Save Models
 # ==========================================================
 
+# ==========================================================
+# Save Models
+# ==========================================================
+
 os.makedirs(MODEL_DIR, exist_ok=True)
 
 joblib.dump(
-
-    similarity,
-
-    SIMILARITY_PATH
-
+    feature_vectors,
+    TFIDF_MATRIX_PATH,
+    compress=3
 )
 
 joblib.dump(
-
     vectorizer,
-
     VECTORIZER_PATH
-
 )
 
 print("\nFiles Saved Successfully")
-
-print(SIMILARITY_PATH)
-
+print(TFIDF_MATRIX_PATH)
 print(VECTORIZER_PATH)
 
 print("\nDone.")

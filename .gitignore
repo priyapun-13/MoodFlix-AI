@@ -17,3 +17,6 @@ __pycache__/
 
 # Large generated recommendation matrix
 models/similarity.pkl
+
+# New sparse TF-IDF matrix (generated locally)
+models/tfidf_matrix.pkl

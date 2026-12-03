@@ -2,7 +2,7 @@
 import os
 import joblib
 import pandas as pd
-
+from sklearn.metrics.pairwise import cosine_similarity
 from rapidfuzz import process
 
 
@@ -18,10 +18,10 @@ DATA_PATH = os.path.join(
     "merged_movies.csv"
 )
 
-SIMILARITY_PATH = os.path.join(
+TFIDF_MATRIX_PATH = os.path.join(
     BASE_DIR,
     "models",
-    "similarity.pkl"
+    "tfidf_matrix.pkl"
 )
 
 print("Recommender module loaded")
@@ -69,26 +69,34 @@ for col in numeric_columns:
 # ==========================================================
 # Load Similarity Matrix
 # ==========================================================
+# ==========================================================
+# Load TF-IDF Matrix
+# ==========================================================
 
-print("Loading similarity matrix...")
+print("Loading TF-IDF matrix...")
 
-similarity = joblib.load(SIMILARITY_PATH)
+feature_vectors = joblib.load(TFIDF_MATRIX_PATH)
 
-print("Similarity Shape :", similarity.shape)
+if len(movies) != feature_vectors.shape[0]:
+    raise ValueError(
+        "Dataset and TF-IDF matrix size mismatch."
+    )
+
+print("TF-IDF Matrix Loaded:", feature_vectors.shape)
 
 # ==========================================================
 # Validate Dataset
 # ==========================================================
 
-if len(movies) != similarity.shape[0]:
+if len(movies) != feature_vectors.shape[0]:
 
     raise ValueError(
         f"""
 Dataset contains {len(movies)} movies.
 
-Similarity matrix contains {similarity.shape[0]} movies.
+TF-IDF matrix contains {feature_vectors.shape[0]} movies.
 
-Please regenerate similarity.pkl.
+Please regenerate tfidf_matrix.pkl.
 """
     )
 
@@ -144,8 +152,16 @@ def recommend(movie_name: str, limit: int = 10):
 
     movie_index = movies[movies["title"] == matched_movie].index[0]
 
-    distances = similarity[movie_index]
+    # Get the selected movie's TF-IDF vector
+    movie_vector = feature_vectors[movie_index]
 
+    # Calculate cosine similarity with all movies
+    distances = cosine_similarity(
+        movie_vector,
+        feature_vectors
+    ).flatten()
+
+    # Sort movies by similarity
     similar_movies = sorted(
         list(enumerate(distances)),
         key=lambda x: x[1],
@@ -188,7 +204,6 @@ def recommend(movie_name: str, limit: int = 10):
             break
 
     return recommendations
-    
 
 
 

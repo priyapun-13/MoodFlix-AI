@@ -17,8 +17,6 @@ Functions:
 import re
 from typing import Dict, List, Tuple
 
-from transformers import pipeline
-
 # ==========================================================
 # Global Model (Lazy Loading)
 # ==========================================================
@@ -50,7 +48,29 @@ def load_model():
         print("Emotion Detection Model Loaded Successfully!")
 
     return emotion_classifier
+def load_model():
+    """
+    Loads the emotion detection model only once.
+    """
 
+    global emotion_classifier
+
+    if emotion_classifier is None:
+
+        print("Loading Emotion Detection Model...")
+
+        # Import only when mood detection is actually requested
+        from transformers import pipeline
+
+        emotion_classifier = pipeline(
+            task="text-classification",
+            model="j-hartmann/emotion-english-distilroberta-base",
+            top_k=None
+        )
+
+        print("Emotion Detection Model Loaded Successfully!")
+
+    return emotion_classifier
 
 # ==========================================================
 # Emotion → Genre Mapping

@@ -20,3 +20,5 @@ models/similarity.pkl
 
 # New sparse TF-IDF matrix (generated locally)
 models/tfidf_matrix.pkl
+
+models/vectorizer.pkl

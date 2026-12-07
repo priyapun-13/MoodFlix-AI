@@ -2,7 +2,6 @@
 import os
 import joblib
 import pandas as pd
-from sklearn.metrics.pairwise import cosine_similarity
 from rapidfuzz import process
 
 
@@ -152,16 +151,12 @@ def recommend(movie_name: str, limit: int = 10):
 
     movie_index = movies[movies["title"] == matched_movie].index[0]
 
-    # Get the selected movie's TF-IDF vector
-    movie_vector = feature_vectors[movie_index]
+    # Calculate cosine similarity using normalized sparse vectors
+    distances = (
+        feature_vectors[movie_index]
+        @ feature_vectors.T
+    ).toarray().ravel()
 
-    # Calculate cosine similarity with all movies
-    distances = cosine_similarity(
-        movie_vector,
-        feature_vectors
-    ).flatten()
-
-    # Sort movies by similarity
     similar_movies = sorted(
         list(enumerate(distances)),
         key=lambda x: x[1],
@@ -184,7 +179,6 @@ def recommend(movie_name: str, limit: int = 10):
         seen_titles.add(row["title"])
 
         recommendations.append({
-
             "movieId": row.get("movieId", ""),
             "title": row.get("title", ""),
             "ml_genres": row.get("ml_genres", ""),
@@ -197,14 +191,12 @@ def recommend(movie_name: str, limit: int = 10):
             "cast": row.get("cast", ""),
             "director": row.get("director", ""),
             "similarity_score": round(float(score), 4)
-
         })
 
         if len(recommendations) >= limit:
             break
 
     return recommendations
-
 
 
 

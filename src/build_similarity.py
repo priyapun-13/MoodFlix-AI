@@ -9,7 +9,7 @@ import pandas as pd
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-
+from sklearn.preprocessing import normalize
 
 # ==========================================================
 # Project Paths
@@ -121,7 +121,12 @@ vectorizer = TfidfVectorizer(
 feature_vectors = vectorizer.fit_transform(
     movies["tags"]
 )
-
+# Normalize TF-IDF vectors once for cosine similarity
+feature_vectors = normalize(
+    feature_vectors,
+    norm="l2",
+    copy=False
+)
 print("Feature Vector Shape :", feature_vectors.shape)
 
 

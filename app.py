@@ -80,15 +80,12 @@ def recommend_movies():
 
     except Exception as e:
 
-    app.logger.exception("Mood recommendation failed")
+        app.logger.exception("Mood recommendation failed")
 
-    return render_template(
-
-        "results.html",
-
-        error=str(e)
-
-    )
+        return render_template(
+            "results.html",
+            error=str(e)
+        )
 
 
 # ==========================================================

@@ -1,179 +1,47 @@
+
 """
 emotion_detection.py
 --------------------
-
-Detects user emotion from text using a Hugging Face Transformer model
-and maps emotions to movie genres.
-
-Model:
-    j-hartmann/emotion-english-distilroberta-base
-
-Functions:
-    detect_emotion()
-    get_preferred_genres()
-    analyze_mood()
+Lightweight emotion detection using NRC Emotion Lexicon.
+Maps detected emotions to movie genres.
 """
 
 import re
 from typing import Dict, List, Tuple
+from nrclex import NRCLex
 
-# ==========================================================
-# Global Model (Lazy Loading)
-# ==========================================================
-
-emotion_classifier = None
-
-
-def load_model():
-    """
-    Loads the emotion detection model only once.
-
-    Returns
-    -------
-    transformers.Pipeline
-    """
-
-    global emotion_classifier
-
-    if emotion_classifier is None:
-
-        print("Loading Emotion Detection Model...")
-
-        emotion_classifier = pipeline(
-            task="text-classification",
-            model="j-hartmann/emotion-english-distilroberta-base",
-            top_k=None
-        )
-
-        print("Emotion Detection Model Loaded Successfully!")
-
-    return emotion_classifier
-def load_model():
-    """
-    Loads the emotion detection model only once.
-    """
-
-    global emotion_classifier
-
-    if emotion_classifier is None:
-
-        print("Loading Emotion Detection Model...")
-
-        # Import only when mood detection is actually requested
-        from transformers import pipeline
-
-        emotion_classifier = pipeline(
-            task="text-classification",
-            model="j-hartmann/emotion-english-distilroberta-base",
-            top_k=None
-        )
-
-        print("Emotion Detection Model Loaded Successfully!")
-
-    return emotion_classifier
 
 # ==========================================================
 # Emotion → Genre Mapping
 # ==========================================================
 
 EMOTION_GENRES = {
-
-    "joy": [
-        "Comedy",
-        "Adventure",
-        "Animation",
-        "Family"
-    ],
-
-    "sadness": [
-        "Drama",
-        "Romance",
-        "Family"
-    ],
-
-    "anger": [
-        "Action",
-        "Thriller",
-        "Crime"
-    ],
-
-    "fear": [
-        "Mystery",
-        "Thriller",
-        "Fantasy",
-        "Horror"
-    ],
-
-    "love": [
-        "Romance",
-        "Comedy"
-    ],
-
-    "surprise": [
-        "Sci-Fi",
-        "Adventure",
-        "Fantasy"
-    ],
-
-    "disgust": [
-        "Crime",
-        "Thriller"
-    ],
-
-    "neutral": [
-        "Drama",
-        "Adventure"
-    ]
+    "joy": ["Comedy", "Adventure", "Animation", "Family"],
+    "sadness": ["Drama", "Romance", "Family"],
+    "anger": ["Action", "Thriller", "Crime"],
+    "fear": ["Mystery", "Thriller", "Fantasy", "Horror"],
+    "love": ["Romance", "Comedy"],
+    "surprise": ["Sci-Fi", "Adventure", "Fantasy"],
+    "disgust": ["Crime", "Thriller"],
+    "neutral": ["Drama", "Adventure"]
 }
-
-# ==========================================================
-# Text Preprocessing
-# ==========================================================
 
 
 def preprocess_text(text: str) -> str:
-    """
-    Cleans user input before emotion prediction.
-
-    Parameters
-    ----------
-    text : str
-
-    Returns
-    -------
-    str
-    """
+    """Clean user input before emotion detection."""
 
     text = text.lower()
-
     text = re.sub(r"http\S+", "", text)
     text = re.sub(r"www\S+", "", text)
     text = re.sub(r"@\w+", "", text)
     text = re.sub(r"#\w+", "", text)
-
     text = re.sub(r"\s+", " ", text)
 
     return text.strip()
 
 
-# ==========================================================
-# Detect Emotion
-# ==========================================================
-
-
 def detect_emotion(text: str) -> Tuple[str, float]:
-    """
-    Detects the dominant emotion.
-
-    Parameters
-    ----------
-    text : str
-
-    Returns
-    -------
-    tuple
-        (emotion, confidence)
-    """
+    """Detect the dominant emotion using NRC Emotion Lexicon."""
 
     if not text.strip():
         raise ValueError("Input text cannot be empty.")
@@ -185,74 +53,58 @@ def detect_emotion(text: str) -> Tuple[str, float]:
             "Please describe your mood in a little more detail."
         )
 
-    classifier = load_model()
+    emotion_analyzer = NRCLex(text)
+    scores = emotion_analyzer.raw_emotion_scores
 
-    try:
+    supported_emotions = [
+        "joy", "sadness", "anger", "fear",
+        "surprise", "disgust", "anticipation", "trust"
+    ]
 
-        predictions = classifier(text)[0]
+    emotion_scores = {
+        emotion: scores.get(emotion, 0)
+        for emotion in supported_emotions
+    }
 
-    except Exception as e:
-        raise RuntimeError(
-            f"Emotion detection failed: {e}"
-        )
+    total = sum(emotion_scores.values())
 
-    predictions = sorted(
-        predictions,
-        key=lambda x: x["score"],
-        reverse=True
+    if total == 0:
+        return "neutral", 0.0
+
+    dominant_emotion = max(
+        emotion_scores,
+        key=emotion_scores.get
     )
 
-    emotion = predictions[0]["label"]
-    confidence = predictions[0]["score"]
+    # Map related NRC emotions to existing Moodflix categories.
+    if dominant_emotion == "anticipation":
+        dominant_emotion = "surprise"
+    elif dominant_emotion == "trust":
+        dominant_emotion = "love"
 
-    # Low confidence fallback
-    if confidence < 0.35:
-        emotion = "neutral"
+    confidence = (
+        emotion_scores[max(emotion_scores, key=emotion_scores.get)]
+        / total
+    )
 
-    return emotion, confidence
-
-
-# ==========================================================
-# Get Genres
-# ==========================================================
+    return dominant_emotion, confidence
 
 
 def get_preferred_genres(emotion: str) -> List[str]:
-    """
-    Returns preferred movie genres for an emotion.
-    """
+    """Return movie genres associated with the detected emotion."""
 
     return EMOTION_GENRES.get(emotion, [])
 
 
-# ==========================================================
-# Complete Mood Analysis
-# ==========================================================
-
-
 def analyze_mood(text: str) -> Dict:
-    """
-    Complete emotion analysis.
-
-    Parameters
-    ----------
-    text : str
-
-    Returns
-    -------
-    dict
-    """
+    """Perform complete mood analysis."""
 
     emotion, confidence = detect_emotion(text)
 
     return {
-
         "emotion": emotion,
-
         "confidence": round(confidence * 100, 2),
-
         "genres": get_preferred_genres(emotion)
-
     }
 
 
@@ -262,31 +114,13 @@ def analyze_mood(text: str) -> Dict:
 
 if __name__ == "__main__":
 
-    print("\n========== AI Mood Detector ==========\n")
+    test_inputs = [
+        "I am very happy and excited today",
+        "I feel sad and lonely",
+        "I am angry and frustrated",
+        "I am scared and worried"
+    ]
 
-    while True:
-
-        user_input = input(
-            "Describe your mood (type 'exit' to quit): "
-        )
-
-        if user_input.lower() == "exit":
-            break
-
-        try:
-
-            result = analyze_mood(user_input)
-
-            print("\nDetected Emotion :", result["emotion"])
-            print(f"Confidence       : {result['confidence']}%")
-
-            print("Suggested Genres :")
-
-            for genre in result["genres"]:
-                print(f"  - {genre}")
-
-            print("-" * 40)
-
-        except Exception as e:
-
-            print("Error:", e)
+    for sentence in test_inputs:
+        print("\nInput:", sentence)
+        print("Result:", analyze_mood(sentence))
